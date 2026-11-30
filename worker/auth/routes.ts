@@ -63,10 +63,14 @@ routesAuth.get("/etat", async (c) => {
   const s = await chargerSession(c);
   if (!s) return c.json({ connecte: false });
   const etape = etapeSuivante(s);
+  if (etape !== "ok") return c.json({ connecte: true, etape });
+  const g = s.gemId
+    ? await c.env.DB.prepare("SELECT nom FROM gem WHERE id = ?").bind(s.gemId).first<{ nom: string }>()
+    : null;
   return c.json({
     connecte: true,
     etape,
-    utilisateur: etape === "ok" ? { nomAffiche: s.nomAffiche, role: s.role, gemId: s.gemId } : undefined,
+    utilisateur: { nomAffiche: s.nomAffiche, role: s.role, gemId: s.gemId, gemNom: g?.nom ?? null },
   });
 });
 

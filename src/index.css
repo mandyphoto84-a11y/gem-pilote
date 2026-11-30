@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* Texte plus grand par défaut : lisible sur tablette et pour tous. */
+html {
+  font-size: 18px;
+}
