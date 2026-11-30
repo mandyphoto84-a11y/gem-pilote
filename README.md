@@ -55,6 +55,18 @@ chaque utilisateur concerné devra la reconfigurer. Une clé distincte sera cré
 - Mot de passe oublié : réinitialisé par l'administrateur du GEM (pas d'e-mail automatique) ;
   l'utilisateur doit alors le changer à la connexion suivante.
 
+## Tests de sécurité (jalon 1)
+
+`npm test` lance tous les tests, dans une base locale temporaire avec des données fictives. Ils vérifient notamment :
+
+- **Inventaire** : toute adresse de l'API doit être déclarée dans `test/securite.test.ts` avec ses rôles autorisés ;
+  une adresse ajoutée sans déclaration fait échouer les tests.
+- **Matrice** : chaque adresse × chaque rôle (autorisé ou refusé), et refus sans connexion.
+- **Isolation** : aucun compte du GEM A ne lit ni ne modifie une donnée du GEM B, sur aucune adresse.
+- **Connexions** incomplètes, falsifiées, périmées, compte désactivé ou déplacé : coupés immédiatement.
+- **Aucune fuite** de mot de passe brouillé, de secret ou de codes de secours dans les réponses.
+- **Saisies piégées** : jamais d'erreur interne ni de fuite.
+
 ## Interface intégrée au moteur
 
 L'interface React est construite dans `dist/client`, puis intégrée au moteur par
