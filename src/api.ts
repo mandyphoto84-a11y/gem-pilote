@@ -2,7 +2,7 @@
 
 export type Etape = "ok" | "deux_facteurs" | "configurer_deux_facteurs" | "changer_mot_de_passe";
 export type Role = "super_admin" | "admin" | "coordinateur" | "animateur" | "tablette";
-export type Utilisateur = { nomAffiche: string; role: Role; gemId: string | null; gemNom: string | null };
+export type Utilisateur = { id: string; nomAffiche: string; role: Role; gemId: string | null; gemNom: string | null };
 export type Etat = { connecte: false } | { connecte: true; etape: Etape; utilisateur?: Utilisateur };
 
 export class ErreurApi extends Error {
@@ -43,4 +43,30 @@ export const api = {
     appel<{ etape: Etape }>("POST", "/auth/mot-de-passe", { actuel, nouveau }),
   deconnexion: () => appel<{ ok: true }>("POST", "/auth/deconnexion"),
   personnes: () => appel<{ id: string; prenom: string; nom: string | null }[]>("GET", "/personnes"),
+  comptes: () => appel<Compte[]>("GET", "/comptes"),
+  creerCompte: (o: { identifiant: string; nomAffiche: string; role: Role }) =>
+    appel<{ id: string; motDePasseProvisoire: string }>("POST", "/comptes", o),
+  reinitialiserMotDePasse: (id: string) =>
+    appel<{ motDePasseProvisoire: string }>("POST", `/comptes/${encodeURIComponent(id)}/reinitialiser-mot-de-passe`),
+  reinitialiserDeuxFacteurs: (id: string) =>
+    appel<{ ok: true }>("POST", `/comptes/${encodeURIComponent(id)}/reinitialiser-deux-facteurs`),
+  changerActivation: (id: string, actif: boolean) =>
+    appel<{ ok: true }>("POST", `/comptes/${encodeURIComponent(id)}/${actif ? "reactiver" : "desactiver"}`),
+};
+
+export type Compte = {
+  id: string;
+  identifiant: string;
+  nomAffiche: string;
+  role: Role;
+  actif: boolean;
+  deuxFacteursActive: boolean;
+};
+
+export const LIBELLES_ROLES: Record<Role, string> = {
+  super_admin: "super-administrateur de la plateforme",
+  admin: "administrateur",
+  coordinateur: "coordinateur",
+  animateur: "animateur",
+  tablette: "tablette d'accueil",
 };

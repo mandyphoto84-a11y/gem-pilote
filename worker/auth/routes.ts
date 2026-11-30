@@ -70,7 +70,7 @@ routesAuth.get("/etat", async (c) => {
   return c.json({
     connecte: true,
     etape,
-    utilisateur: { nomAffiche: s.nomAffiche, role: s.role, gemId: s.gemId, gemNom: g?.nom ?? null },
+    utilisateur: { id: s.userId, nomAffiche: s.nomAffiche, role: s.role, gemId: s.gemId, gemNom: g?.nom ?? null },
   });
 });
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Etat, type Etape } from "./api";
 import { Accueil } from "./ecrans/Accueil";
+import { GererComptes } from "./ecrans/GererComptes";
 import { ChangerMotDePasse } from "./ecrans/ChangerMotDePasse";
 import { ConfigurerDeuxFacteurs } from "./ecrans/ConfigurerDeuxFacteurs";
 import { Connexion } from "./ecrans/Connexion";
@@ -10,6 +11,7 @@ import { Page } from "./composants/ui";
 export default function App() {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [message, setMessage] = useState<string | undefined>();
+  const [vue, setVue] = useState<"accueil" | "comptes">("accueil");
 
   const actualiser = useCallback(async () => {
     try {
@@ -48,11 +50,13 @@ export default function App() {
   const deconnexion = useCallback(async () => {
     await api.deconnexion().catch(() => undefined);
     setMessage("Vous êtes déconnecté.");
+    setVue("accueil");
     setEtat({ connecte: false });
   }, []);
 
   const sessionPerdue = useCallback(() => {
     setMessage("Votre connexion a expiré. Merci de vous reconnecter.");
+    setVue("accueil");
     setEtat({ connecte: false });
   }, []);
 
@@ -67,8 +71,17 @@ export default function App() {
     case "changer_mot_de_passe":
       return <ChangerMotDePasse onSuite={suite} onAnnuler={deconnexion} />;
     case "ok":
-      return etat.utilisateur ? (
-        <Accueil utilisateur={etat.utilisateur} onDeconnexion={deconnexion} onSessionPerdue={sessionPerdue} />
-      ) : null;
+      if (!etat.utilisateur) return null;
+      if (vue === "comptes" && etat.utilisateur.role === "admin") {
+        return <GererComptes utilisateur={etat.utilisateur} onRetour={() => setVue("accueil")} onSessionPerdue={sessionPerdue} />;
+      }
+      return (
+        <Accueil
+          utilisateur={etat.utilisateur}
+          onDeconnexion={deconnexion}
+          onSessionPerdue={sessionPerdue}
+          onGererComptes={() => setVue("comptes")}
+        />
+      );
   }
 }
