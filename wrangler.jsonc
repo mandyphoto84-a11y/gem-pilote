@@ -7,10 +7,21 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "observability": { "enabled": true },
-  "assets": {
-    // L'interface (React) est servie comme une application d'une seule page.
-    "not_found_handling": "single-page-application",
-    // Les adresses /api/* passent toujours par le moteur (contrôle des droits côté serveur).
-    "run_worker_first": ["/api/*"]
-  }
+  // Base de données de TEST (données fictives uniquement), verrouillée sur l'Union européenne.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gem-pilote-dev",
+      "database_id": "5328a3e0-95c9-4ad2-927c-38667e70e747",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Stockage de fichiers de TEST (logos, justificatifs), verrouillé sur l'Union européenne.
+  "r2_buckets": [
+    {
+      "binding": "FICHIERS",
+      "bucket_name": "gem-pilote-fichiers-dev",
+      "jurisdiction": "eu"
+    }
+  ]
 }

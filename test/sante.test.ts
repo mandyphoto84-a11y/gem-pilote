@@ -20,3 +20,27 @@ describe("Moteur (API)", () => {
     expect(await res.json()).toEqual({ erreur: "Introuvable" });
   });
 });
+
+describe("Base de données", () => {
+  it("répond à /api/sante/base", async () => {
+    const res = await SELF.fetch("https://exemple.test/api/sante/base");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ base: true });
+  });
+});
+
+describe("Interface", () => {
+  it("sert la page principale avec une politique de sécurité", async () => {
+    const res = await SELF.fetch("https://exemple.test/");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    expect(res.headers.get("Content-Security-Policy")).toContain("default-src 'self'");
+    expect(await res.text()).toContain('<div id="root">');
+  });
+
+  it("renvoie la page principale pour une adresse de l'interface inconnue", async () => {
+    const res = await SELF.fetch("https://exemple.test/tableau-de-bord");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('<div id="root">');
+  });
+});

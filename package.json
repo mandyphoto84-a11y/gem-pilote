@@ -3,15 +3,15 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "deploy": "vite build && wrangler deploy",
+    "build": "vite build && node scripts/embarquer-interface.mjs",
+    "dev": "npm run build && wrangler dev",
+    "pretest": "npm run build",
     "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy",
     "db:generate": "drizzle-kit generate",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1",
     "@cloudflare/vitest-plugin": "^1.10.1",
     "@cloudflare/workers-types": "^4",
     "@tailwindcss/vite": "^4",
