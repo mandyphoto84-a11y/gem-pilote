@@ -14,6 +14,8 @@ export default defineConfig({
             TEST_MIGRATIONS: migrations,
             // Clé de chiffrement FICTIVE, réservée aux tests.
             CLE_CHIFFREMENT: "dGVzdC10ZXN0LXRlc3QtdGVzdC10ZXN0LXRlc3QtMDE",
+            // Les tests vérifient la sécurité COMPLÈTE : le mode essai y est désactivé.
+            MODE_ESSAI: "",
           },
         },
       };

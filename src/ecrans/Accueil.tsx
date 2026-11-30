@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { api, ErreurApi, LIBELLES_ROLES, type Utilisateur } from "../api";
 import { Bouton, Message, Page } from "../composants/ui";
 
-export function Accueil({ utilisateur, onDeconnexion, onSessionPerdue, onGererComptes }: {
+export function Accueil({ utilisateur, modeEssai, onDeconnexion, onSessionPerdue, onGererComptes }: {
   utilisateur: Utilisateur;
+  modeEssai: boolean;
   onDeconnexion: () => void;
   onSessionPerdue: () => void;
   onGererComptes: () => void;
@@ -23,15 +24,21 @@ export function Accueil({ utilisateur, onDeconnexion, onSessionPerdue, onGererCo
   return (
     <Page titre={`Bonjour ${utilisateur.nomAffiche}`}>
       <p className="text-xl">
-        Vous êtes <strong>{LIBELLES_ROLES[utilisateur.role]}</strong>
         {utilisateur.gemNom ? (
           <>
-            {" "}du <strong>{utilisateur.gemNom}</strong>.
+            Connecté au <strong>{utilisateur.gemNom}</strong>
+            <br />
           </>
-        ) : (
-          "."
-        )}
+        ) : null}
+        <span className="text-lg text-stone-700 dark:text-stone-300">Compte : {LIBELLES_ROLES[utilisateur.role]}</span>
       </p>
+
+      {modeEssai && (
+        <Message type="erreur">
+          <strong>Mode essai</strong> : sécurité simplifiée (pas de code de connexion). N'enregistrez{" "}
+          <strong>aucune donnée réelle</strong> d'adhérent tant que ce mode est actif.
+        </Message>
+      )}
 
       <Message type="info">
         <strong>Version de démonstration du socle</strong> (données fictives). Cette étape vérifie la connexion
@@ -39,7 +46,7 @@ export function Accueil({ utilisateur, onDeconnexion, onSessionPerdue, onGererCo
       </Message>
 
       {utilisateur.role === "admin" && (
-        <Bouton onClick={onGererComptes}>Gérer les comptes de l'équipe</Bouton>
+        <Bouton onClick={onGererComptes}>Gérer les comptes du GEM</Bouton>
       )}
 
       {voitPersonnes && (

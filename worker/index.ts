@@ -12,6 +12,8 @@ export type Env = {
   FICHIERS: R2Bucket;
   /** Clé secrète (32 octets, base64url) pour chiffrer les secrets de double authentification. */
   CLE_CHIFFREMENT: string;
+  /** Version de test uniquement : voir worker/auth/session.ts (modeEssaiActif). */
+  MODE_ESSAI?: string;
 };
 
 /** L'API : toutes les adresses commencent par /api. */

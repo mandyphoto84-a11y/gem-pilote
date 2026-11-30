@@ -54,7 +54,7 @@ const ADRESSES: Adresse[] = [
     methode: "POST",
     chemin: "/api/comptes",
     autorises: ["admin"],
-    corps: (n) => ({ identifiant: `nouveau${n}@exemple.test`, nomAffiche: `Nouveau ${n}`, role: "animateur" }),
+    corps: (n) => ({ identifiant: `nouveau${n}@exemple.test`, nomAffiche: `Nouveau ${n}`, role: "tablette" }),
   },
   ...["reinitialiser-mot-de-passe", "reinitialiser-deux-facteurs", "desactiver", "reactiver"].map(
     (action): Adresse => ({

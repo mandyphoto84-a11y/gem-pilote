@@ -33,5 +33,11 @@ export function aLeDroit(role: Role, permission: Permission): boolean {
   return MATRICE[role].includes(permission);
 }
 
-/** Rôles qu'un administrateur de GEM peut attribuer (jamais super-administrateur). */
-export const ROLES_ATTRIBUABLES: readonly Role[] = ["admin", "coordinateur", "animateur", "tablette"];
+/**
+ * Rôles qu'un administrateur de GEM peut attribuer (jamais super-administrateur).
+ * Décision du 30/11/2026 : chaque GEM a un « Compte du GEM » unique (rôle admin), partagé par
+ * les salariés et le président, et un compte « Tablette ». Les rôles coordinateur et animateur
+ * restent connus du moteur (droits configurables par GEM dans une phase ultérieure) mais ne
+ * sont plus proposés.
+ */
+export const ROLES_ATTRIBUABLES: readonly Role[] = ["admin", "tablette"];

@@ -30,12 +30,13 @@ const gems = [
 ];
 const comptes = [
   { identifiant: "superadmin@demo.gem-pilote.test", nom: "Super-administrateur (démo)", role: "super_admin", gem: null },
-  { identifiant: "admin@tilleuls.demo.test", nom: "Marie (démo)", role: "admin", gem: "demo-tilleuls" },
-  { identifiant: "coordination@tilleuls.demo.test", nom: "Karim (démo)", role: "coordinateur", gem: "demo-tilleuls" },
-  { identifiant: "animation@tilleuls.demo.test", nom: "Lucie (démo)", role: "animateur", gem: "demo-tilleuls" },
+  { identifiant: "admin@tilleuls.demo.test", nom: "Équipe des Tilleuls (démo)", role: "admin", gem: "demo-tilleuls" },
   { identifiant: "tablette@tilleuls.demo.test", nom: "Tablette d'accueil (démo)", role: "tablette", gem: "demo-tilleuls" },
-  { identifiant: "admin@port.demo.test", nom: "Paul (démo)", role: "admin", gem: "demo-port" },
+  { identifiant: "admin@port.demo.test", nom: "Équipe du Port (démo)", role: "admin", gem: "demo-port" },
+  { identifiant: "tablette@port.demo.test", nom: "Tablette d'accueil (démo)", role: "tablette", gem: "demo-port" },
 ];
+// Anciens comptes de démonstration (rôles coordinateur et animateur, abandonnés le 30/11/2026).
+const anciens = ["coordination@tilleuls.demo.test", "animation@tilleuls.demo.test"];
 const personnes = [
   ["demo-tilleuls", "Alix", "Exemple"],
   ["demo-tilleuls", "Basile", "Fictif"],
@@ -48,6 +49,13 @@ const sql = [
   "-- Données de démonstration ENTIÈREMENT FICTIVES (générées par scripts/comptes-demo.mjs)",
   ...gems.map((g) => `INSERT OR IGNORE INTO gem (id, nom) VALUES (${q(g.id)}, ${q(g.nom)});`),
 ];
+for (const a of anciens) {
+  sql.push(
+    `DELETE FROM session WHERE user_id IN (SELECT id FROM user WHERE identifiant = ${q(a)});`,
+    `DELETE FROM audit_log WHERE user_id IN (SELECT id FROM user WHERE identifiant = ${q(a)});`,
+    `DELETE FROM user WHERE identifiant = ${q(a)};`,
+  );
+}
 const lignesMdp = ["Comptes de démonstration GEM Pilote (données fictives) – mots de passe PROVISOIRES", ""];
 for (const c of comptes) {
   const mdp = provisoire();

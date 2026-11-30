@@ -130,7 +130,7 @@ describe("Gestion des comptes par l'administrateur", () => {
     const r = await comptes["admin-a"].post("/api/comptes", {
       identifiant: "Nouvel.Animateur@Exemple.test",
       nomAffiche: "Nouvel animateur",
-      role: "animateur",
+      role: "tablette",
       gemId: GEM_B,
     });
     expect(r.statut).toBe(201);
@@ -144,15 +144,23 @@ describe("Gestion des comptes par l'administrateur", () => {
     expect(cx.json.etape).toBe("changer_mot_de_passe");
   });
 
+  it("ne propose plus que « Compte du GEM » (admin) et « Tablette » : coordinateur et animateur refusés", async () => {
+    const a = comptes["admin-a"];
+    for (const role of ["coordinateur", "animateur"]) {
+      expect((await a.post("/api/comptes", { identifiant: `${role}-x@exemple.test`, nomAffiche: "X", role })).statut, role).toBe(400);
+    }
+    expect((await a.post("/api/comptes", { identifiant: "gem2@exemple.test", nomAffiche: "Compte du GEM", role: "admin" })).statut).toBe(201);
+  });
+
   it("refuse de créer un super-administrateur, un rôle inconnu ou un identifiant déjà pris", async () => {
     const a = comptes["admin-a"];
     expect((await a.post("/api/comptes", { identifiant: "x@exemple.test", nomAffiche: "X", role: "super_admin" })).statut).toBe(400);
     expect((await a.post("/api/comptes", { identifiant: "x@exemple.test", nomAffiche: "X", role: "pirate" })).statut).toBe(400);
-    expect((await a.post("/api/comptes", { identifiant: "animateur-b@exemple.test", nomAffiche: "X", role: "animateur" })).statut).toBe(400);
+    expect((await a.post("/api/comptes", { identifiant: "animateur-b@exemple.test", nomAffiche: "X", role: "tablette" })).statut).toBe(400);
   });
 
   it("refuse une saisie invalide avec un message clair", async () => {
-    const r = await comptes["admin-a"].post("/api/comptes", { identifiant: "pas-un-email", nomAffiche: "X", role: "animateur" });
+    const r = await comptes["admin-a"].post("/api/comptes", { identifiant: "pas-un-email", nomAffiche: "X", role: "tablette" });
     expect(r.statut).toBe(400);
     expect(r.json.erreur).toContain("adresse e-mail");
   });

@@ -13,7 +13,7 @@ import {
   verifierMotDePasse,
   verifierTotp,
 } from "./crypto";
-import { chargerSession, creerSession, etapeSuivante, supprimerSession, type SessionChargee } from "./session";
+import { chargerSession, creerSession, etapeSuivante, modeEssaiActif, supprimerSession, type SessionChargee } from "./session";
 import { journaliser } from "../audit";
 
 type Vars = { session: SessionChargee };
@@ -61,15 +61,16 @@ export const routesAuth = new Hono<{ Bindings: Env; Variables: Vars }>();
 /** État de la connexion : utilisé par l'écran pour savoir quoi afficher. */
 routesAuth.get("/etat", async (c) => {
   const s = await chargerSession(c);
-  if (!s) return c.json({ connecte: false });
+  if (!s) return c.json({ connecte: false, modeEssai: modeEssaiActif(c.env) });
   const etape = etapeSuivante(s);
-  if (etape !== "ok") return c.json({ connecte: true, etape });
+  if (etape !== "ok") return c.json({ connecte: true, etape, modeEssai: s.modeEssai });
   const g = s.gemId
     ? await c.env.DB.prepare("SELECT nom FROM gem WHERE id = ?").bind(s.gemId).first<{ nom: string }>()
     : null;
   return c.json({
     connecte: true,
     etape,
+    modeEssai: s.modeEssai,
     utilisateur: { id: s.userId, nomAffiche: s.nomAffiche, role: s.role, gemId: s.gemId, gemNom: g?.nom ?? null },
   });
 });
@@ -115,6 +116,7 @@ routesAuth.post("/connexion", async (c) => {
     nomAffiche: s.nom_affiche,
     deuxFacteursValide: false,
     deuxFacteursActive: Boolean(s.deux_facteurs_active),
+    modeEssai: modeEssaiActif(c.env),
     doitChangerMotDePasse: Boolean(s.doit_changer_mot_de_passe),
   });
   return c.json({ etape });

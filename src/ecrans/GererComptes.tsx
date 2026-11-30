@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, ErreurApi, LIBELLES_ROLES, type Compte, type Role, type Utilisateur } from "../api";
 import { Bouton, Champ, Message, Page } from "../composants/ui";
 
-const ROLES_PROPOSES: Role[] = ["animateur", "coordinateur", "admin", "tablette"];
+const ROLES_PROPOSES: Role[] = ["admin", "tablette"];
 const ROLES_AVEC_DEUX_FACTEURS: Role[] = ["admin", "coordinateur"];
 
 /** Encadré qui affiche UNE SEULE FOIS un mot de passe provisoire. */
@@ -24,8 +24,9 @@ function MotDePasseProvisoire({ pour, valeur, onFermer }: { pour: string; valeur
   );
 }
 
-export function GererComptes({ utilisateur, onRetour, onSessionPerdue }: {
+export function GererComptes({ utilisateur, modeEssai, onRetour, onSessionPerdue }: {
   utilisateur: Utilisateur;
+  modeEssai: boolean;
   onRetour: () => void;
   onSessionPerdue: () => void;
 }) {
@@ -36,7 +37,7 @@ export function GererComptes({ utilisateur, onRetour, onSessionPerdue }: {
   const [formOuvert, setFormOuvert] = useState(false);
   const [identifiant, setIdentifiant] = useState("");
   const [nomAffiche, setNomAffiche] = useState("");
-  const [role, setRole] = useState<Role>("animateur");
+  const [role, setRole] = useState<Role>("admin");
 
   const gererErreur = useCallback(
     (err: unknown) => {
@@ -69,7 +70,7 @@ export function GererComptes({ utilisateur, onRetour, onSessionPerdue }: {
       setProvisoire({ pour: nomAffiche.trim(), valeur: r.motDePasseProvisoire });
       setIdentifiant("");
       setNomAffiche("");
-      setRole("animateur");
+      setRole("admin");
       setFormOuvert(false);
       charger();
     } catch (err) {
@@ -89,7 +90,7 @@ export function GererComptes({ utilisateur, onRetour, onSessionPerdue }: {
       ) : (
         <form onSubmit={creer} className="space-y-4 rounded-xl border-2 border-stone-200 dark:border-stone-700 p-4">
           <h2 className="text-xl font-semibold">Nouveau compte</h2>
-          <Champ libelle="Prénom ou nom affiché" required maxLength={80} value={nomAffiche} onChange={(e) => setNomAffiche(e.target.value)} />
+          <Champ libelle="Nom affiché (ex. : Équipe du GEM, Tablette accueil)" required maxLength={80} value={nomAffiche} onChange={(e) => setNomAffiche(e.target.value)} />
           <Champ libelle="Adresse e-mail (identifiant)" type="email" required value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} />
           <label className="block">
             <span className="block text-lg font-medium mb-1">Rôle</span>
@@ -126,7 +127,7 @@ export function GererComptes({ utilisateur, onRetour, onSessionPerdue }: {
                 <p className="text-lg">
                   {LIBELLES_ROLES[c.role]}
                   {!c.actif && <strong> · désactivé</strong>}
-                  {ROLES_AVEC_DEUX_FACTEURS.includes(c.role) && !c.deuxFacteursActive && c.actif && " · double authentification à configurer"}
+                  {!modeEssai && ROLES_AVEC_DEUX_FACTEURS.includes(c.role) && !c.deuxFacteursActive && c.actif && " · double authentification à configurer"}
                 </p>
               </div>
               {!soiMeme && (

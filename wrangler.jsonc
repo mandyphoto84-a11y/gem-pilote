@@ -7,6 +7,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "observability": { "enabled": true },
+  // MODE ESSAI : double authentification désactivée. AUTORISÉ UNIQUEMENT tant que la base
+  // ne contient que des données fictives. À RETIRER avant toute donnée réelle (jalon 5).
+  "vars": { "MODE_ESSAI": "oui-donnees-fictives-uniquement" },
   // Base de données de TEST (données fictives uniquement), verrouillée sur l'Union européenne.
   "d1_databases": [
     {

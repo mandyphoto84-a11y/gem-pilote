@@ -14,6 +14,18 @@ export const DELAI_DEUX_FACTEURS_MS = 10 * 60 * 1000;
 /** Préfixe « __Host- » : le navigateur exige HTTPS et interdit tout partage avec un autre site. */
 export const NOM_COOKIE = "__Host-gem_session";
 
+/**
+ * MODE ESSAI : désactive la double authentification, UNIQUEMENT sur la version de test
+ * qui ne contient que des données fictives (décision du 30/11/2026).
+ * Il faut cette valeur exacte : une faute de frappe ou une absence laisse la sécurité complète.
+ * La version réelle (production) ne doit JAMAIS définir MODE_ESSAI.
+ */
+export const VALEUR_MODE_ESSAI = "oui-donnees-fictives-uniquement";
+
+export function modeEssaiActif(env: { MODE_ESSAI?: string }): boolean {
+  return env.MODE_ESSAI === VALEUR_MODE_ESSAI;
+}
+
 /** Rôles pour lesquels la double authentification est obligatoire. */
 export const ROLES_DEUX_FACTEURS: readonly Role[] = ["super_admin", "admin", "coordinateur"];
 
@@ -27,6 +39,8 @@ export type SessionChargee = {
   nomAffiche: string;
   deuxFacteursValide: boolean;
   deuxFacteursActive: boolean;
+  /** Mode essai (version de test, données fictives) : double authentification désactivée. */
+  modeEssai: boolean;
   doitChangerMotDePasse: boolean;
 };
 
@@ -96,6 +110,7 @@ export async function chargerSession<E extends AvecDB>(c: Context<E>): Promise<S
     nomAffiche: String(r.nom_affiche),
     deuxFacteursValide: Boolean(r.deux_facteurs_valide),
     deuxFacteursActive: Boolean(r.deux_facteurs_active),
+    modeEssai: modeEssaiActif(c.env as { MODE_ESSAI?: string }),
     doitChangerMotDePasse: Boolean(r.doit_changer_mot_de_passe),
   };
 }
@@ -110,7 +125,7 @@ export async function supprimerSession<E extends AvecDB>(c: Context<E>, id: stri
  * « ok » : connexion complète.
  */
 export function etapeSuivante(s: SessionChargee): "ok" | "deux_facteurs" | "configurer_deux_facteurs" | "changer_mot_de_passe" {
-  const exigeDeuxFacteurs = ROLES_DEUX_FACTEURS.includes(s.role) || s.deuxFacteursActive;
+  const exigeDeuxFacteurs = !s.modeEssai && (ROLES_DEUX_FACTEURS.includes(s.role) || s.deuxFacteursActive);
   if (exigeDeuxFacteurs && !s.deuxFacteursValide) {
     return s.deuxFacteursActive ? "deux_facteurs" : "configurer_deux_facteurs";
   }

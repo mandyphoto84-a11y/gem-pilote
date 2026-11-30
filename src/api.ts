@@ -3,7 +3,9 @@
 export type Etape = "ok" | "deux_facteurs" | "configurer_deux_facteurs" | "changer_mot_de_passe";
 export type Role = "super_admin" | "admin" | "coordinateur" | "animateur" | "tablette";
 export type Utilisateur = { id: string; nomAffiche: string; role: Role; gemId: string | null; gemNom: string | null };
-export type Etat = { connecte: false } | { connecte: true; etape: Etape; utilisateur?: Utilisateur };
+export type Etat =
+  | { connecte: false; modeEssai?: boolean }
+  | { connecte: true; etape: Etape; modeEssai?: boolean; utilisateur?: Utilisateur };
 
 export class ErreurApi extends Error {
   constructor(
@@ -65,7 +67,7 @@ export type Compte = {
 
 export const LIBELLES_ROLES: Record<Role, string> = {
   super_admin: "super-administrateur de la plateforme",
-  admin: "administrateur",
+  admin: "compte du GEM (salariés et président)",
   coordinateur: "coordinateur",
   animateur: "animateur",
   tablette: "tablette d'accueil",

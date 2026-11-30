@@ -73,11 +73,12 @@ export default function App() {
     case "ok":
       if (!etat.utilisateur) return null;
       if (vue === "comptes" && etat.utilisateur.role === "admin") {
-        return <GererComptes utilisateur={etat.utilisateur} onRetour={() => setVue("accueil")} onSessionPerdue={sessionPerdue} />;
+        return <GererComptes utilisateur={etat.utilisateur} modeEssai={Boolean(etat.modeEssai)} onRetour={() => setVue("accueil")} onSessionPerdue={sessionPerdue} />;
       }
       return (
         <Accueil
           utilisateur={etat.utilisateur}
+          modeEssai={Boolean(etat.modeEssai)}
           onDeconnexion={deconnexion}
           onSessionPerdue={sessionPerdue}
           onGererComptes={() => setVue("comptes")}
