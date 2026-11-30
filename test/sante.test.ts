@@ -14,10 +14,10 @@ describe("Moteur (API)", () => {
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 
-  it("renvoie 404 sans détail pour une adresse inconnue", async () => {
+  it("sans connexion, une adresse inconnue renvoie « Non connecté », sans détail", async () => {
     const res = await SELF.fetch("https://exemple.test/api/nimporte-quoi");
-    expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ erreur: "Introuvable" });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ erreur: "Non connecté" });
   });
 });
 

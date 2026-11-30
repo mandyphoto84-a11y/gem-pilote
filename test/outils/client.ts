@@ -38,3 +38,20 @@ export class Client {
     return this.post("/api/auth/connexion", { identifiant: `${id}@exemple.test`, motDePasse });
   }
 }
+
+/**
+ * Connecte complètement un compte de test (mot de passe + double authentification si exigée).
+ * Utilise le générateur de codes réel, comme le ferait l'application du téléphone.
+ */
+export async function connecterComplet(id: string, motDePasse: string): Promise<Client> {
+  const { codeTotp, pasActuel } = await import("../../worker/auth/crypto");
+  const c = new Client();
+  const r = await c.connexion(id, motDePasse);
+  if (r.json.etape === "configurer_deux_facteurs") {
+    const conf = await c.post("/api/auth/deux-facteurs/configurer");
+    await c.post("/api/auth/deux-facteurs/activer", { code: await codeTotp(conf.json.secret, pasActuel()) });
+  }
+  const etat = await c.get("/api/auth/etat");
+  if (etat.json.etape !== "ok") throw new Error(`Connexion incomplète pour ${id} : ${etat.json.etape}`);
+  return c;
+}

@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { enTetesSecurite, verifierOrigine } from "./securite";
 import { routesAuth } from "./auth/routes";
+import { routesDonnees } from "./routes/donnees";
+import { AccesRefuse, SaisieInvalide } from "./acces/porte";
 import { servirInterface } from "./interface";
 
 export type Env = {
@@ -29,12 +31,23 @@ api.get("/sante/base", async (c) => {
   return c.json({ base: r?.ok === 1 });
 });
 
+/** Données de l'application : connexion complète obligatoire, accès par la porte unique. */
+api.route("/", routesDonnees);
+
 /** Toute autre adresse de l'API : introuvable, sans détail technique. */
 api.all("*", (c) => c.json({ erreur: "Introuvable" }, 404));
 
 const app = new Hono<{ Bindings: Env }>();
 app.route("/api", api);
 app.get("*", servirInterface);
-app.onError((_err, c) => c.json({ erreur: "Erreur interne" }, 500));
+app.onError((err, c) => {
+  if (err instanceof AccesRefuse) {
+    return c.json({ erreur: err.statut === 404 ? "Introuvable" : "Accès refusé" }, err.statut);
+  }
+  if (err instanceof SaisieInvalide) return c.json({ erreur: err.message }, 400);
+  // Aucune information technique n'est renvoyée à l'utilisateur.
+  console.error(err);
+  return c.json({ erreur: "Erreur interne" }, 500);
+});
 
 export default app;
