@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `deux_facteurs_dernier_pas` integer;

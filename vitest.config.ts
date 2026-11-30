@@ -9,7 +9,13 @@ export default defineConfig({
       const migrations = await readD1Migrations(path.join(__dirname, "migrations"));
       return {
         wrangler: { configPath: "./wrangler.jsonc" },
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Clé de chiffrement FICTIVE, réservée aux tests.
+            CLE_CHIFFREMENT: "dGVzdC10ZXN0LXRlc3QtdGVzdC10ZXN0LXRlc3QtMDE",
+          },
+        },
       };
     }),
   ],

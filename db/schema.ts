@@ -44,6 +44,8 @@ export const user = sqliteTable(
     /** Double authentification : secret chiffré, et indicateur d'activation. */
     deuxFacteursSecret: text("deux_facteurs_secret"),
     deuxFacteursActive: integer("deux_facteurs_active", { mode: "boolean" }).notNull().default(false),
+    /** Dernier code à 6 chiffres accepté (son « pas » de 30 s) : empêche de réutiliser le même code. */
+    deuxFacteursDernierPas: integer("deux_facteurs_dernier_pas"),
     /** Codes de secours brouillés, au format JSON. */
     codesSecours: text("codes_secours", { mode: "json" }),
     /** Après une réinitialisation par l'administrateur, le mot de passe doit être changé. */

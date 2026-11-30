@@ -1,5 +1,6 @@
 import { Hono } from "hono";
-import { enTetesSecurite } from "./securite";
+import { enTetesSecurite, verifierOrigine } from "./securite";
+import { routesAuth } from "./auth/routes";
 import { servirInterface } from "./interface";
 
 export type Env = {
@@ -7,11 +8,17 @@ export type Env = {
   DB: D1Database;
   /** Stockage de fichiers R2 (verrouillé UE). */
   FICHIERS: R2Bucket;
+  /** Clé secrète (32 octets, base64url) pour chiffrer les secrets de double authentification. */
+  CLE_CHIFFREMENT: string;
 };
 
 /** L'API : toutes les adresses commencent par /api. */
 const api = new Hono<{ Bindings: Env }>();
 api.use("*", enTetesSecurite);
+api.use("*", verifierOrigine);
+
+/** Connexion, double authentification, mot de passe, déconnexion. */
+api.route("/auth", routesAuth);
 
 /** Vérification simple que le moteur répond. */
 api.get("/sante", (c) => c.json({ ok: true, application: "GEM Pilote" }));

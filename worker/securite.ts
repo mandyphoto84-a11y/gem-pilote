@@ -10,3 +10,17 @@ export const enTetesSecurite: MiddlewareHandler = async (c, next) => {
   c.header("X-Robots-Tag", "noindex");
   c.header("Cache-Control", "no-store");
 };
+
+/**
+ * Protection contre les requêtes envoyées depuis un autre site (CSRF) :
+ * toute requête qui modifie quelque chose doit venir de l'application elle-même.
+ */
+export const verifierOrigine: MiddlewareHandler = async (c, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {
+    const origine = c.req.header("Origin");
+    if (!origine || origine !== new URL(c.req.url).origin) {
+      return c.json({ erreur: "Origine refusée" }, 403);
+    }
+  }
+  await next();
+};
